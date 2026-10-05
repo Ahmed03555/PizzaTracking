@@ -10,4 +10,9 @@
     <ProjectReference Include="..\PizzaTracking.Domain\PizzaTracking.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\" />
+    <Folder Include="Common\" />
+  </ItemGroup>
+
 </Project>
