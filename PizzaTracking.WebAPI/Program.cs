@@ -1,6 +1,15 @@
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+
+#region Dependency
+
+builder.Services.AddInfrastructureDependencyInjection(builder.Configuration);
+
+#endregion
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
