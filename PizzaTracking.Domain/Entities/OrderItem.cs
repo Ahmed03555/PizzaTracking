@@ -8,7 +8,7 @@ namespace PizzaTracking.Domain.Entities
 {
     public class OrderItem : BaseEntity
     {
-            public Guid OrderId { get; set; }
+     public Guid OrderId { get; set; }
     public Guid PizzaId { get; set; }
     public string PizzaNameSnapshot { get; set; } = default!;
     public decimal UnitPrice { get; set; }

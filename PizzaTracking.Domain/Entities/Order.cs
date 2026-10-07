@@ -30,6 +30,6 @@ namespace PizzaTracking.Domain.Entities
 
         public byte[] RowVersaion { get; set; } = default!; // For optimistic concurrency control
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
-        public Delivery Delivery { get; set; } 
+        public Delivery Delivery { get; set; } = default!;
     }
 }

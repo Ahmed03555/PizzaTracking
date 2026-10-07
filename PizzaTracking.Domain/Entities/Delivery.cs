@@ -20,7 +20,8 @@ namespace PizzaTracking.Domain.Entities
         public double? LastLongitude { get; set; }
         public DateTime? LastLocationAt { get; set; }
 
-        public byte[] RowVersion { get; set; } = default!;
+        public byte[] RowVersion { get; set; } = default!; // // Used for optimistic concurrency control to detect conflicting updates.
+        
 
         public Order Order { get; set; } = default!;
         public Driver Driver { get; set; } = default!;
