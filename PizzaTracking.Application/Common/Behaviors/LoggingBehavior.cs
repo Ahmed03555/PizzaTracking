@@ -28,8 +28,32 @@ namespace PizzaTracking.Application.Common.Behaviors
             var stopwatch = Stopwatch.StartNew();
             var response = await next();
             stopwatch.Stop();
-            
-            if(_logger.fa)
+
+            if (response.IsFailure)
+            {
+                _logger.LogWarning(
+                    "{RequestName} failed in {ElapsedMs} ms. Errors: {Errors}",
+                     requestName, stopwatch.ElapsedMilliseconds,
+                     string.Join("|", response.Errors.Select(e => $"{e.Code}: {e.Message}"))
+                    );
+            }
+            else if (stopwatch.ElapsedMilliseconds > SlowRequestThresholdMs)
+            {
+                _logger.LogWarning(
+                      "{RequestName} is slow: {ElapsedMs} ms",
+                      requestName, stopwatch.ElapsedMilliseconds
+                    );
+            }
+            else
+            {
+                _logger.LogWarning(
+                "{RequestName} handled in {ElapsedMs} ms",
+                requestName, stopwatch.ElapsedMilliseconds
+                    );
+            }
+
+            return response;
         }
     }
 }
+

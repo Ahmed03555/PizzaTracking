@@ -1,7 +1,9 @@
-﻿using PizzaTracking.Domain.Entities;
+﻿using Microsoft.EntityFrameworkCore.Query;
+using PizzaTracking.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -9,6 +11,7 @@ namespace PizzaTracking.Domain.Interfaces
 {
     public interface IRepository<T> where T : BaseEntity
     {
+        Task<bool> AnyAsync(Expression<Func<T,bool>> exception,CancellationToken cancellationToken = default);
         Task<T?> GetById(Guid id , CancellationToken cancellationToken = default);
         Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default);
 

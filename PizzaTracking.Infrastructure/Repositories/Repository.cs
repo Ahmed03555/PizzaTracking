@@ -5,6 +5,7 @@ using PizzaTracking.Infrastructure.Persistence;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -25,6 +26,11 @@ namespace PizzaTracking.Infrastructure.Repositories
         {
             await dbset.AddAsync(entity, cancellationToken);
 
+        }
+
+        public async Task<bool> AnyAsync(Expression<Func<T, bool>> exception, CancellationToken cancellationToken = default)
+        {
+            return await dbset.AnyAsync(exception, cancellationToken);
         }
 
         public async Task<bool> ExistAsync(Guid id, CancellationToken cancellationToken = default)

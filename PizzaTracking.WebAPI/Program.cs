@@ -1,5 +1,6 @@
 
-using  PizzaTracking.Infrastructure; 
+using  PizzaTracking.Infrastructure;
+using PizzaTracking.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 #region Dependency
 
 builder.Services.AddInfrastructureDependencyInjection(builder.Configuration);
+builder.Services.addApplocation();
 
 #endregion
 
