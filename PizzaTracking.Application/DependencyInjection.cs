@@ -19,7 +19,7 @@ namespace PizzaTracking.Application
                 cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
                 cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
                 });
-
+            services.AddAutoMapper(cfg => { cfg.AddMaps(assembly); });
             services.AddValidatorsFromAssembly(assembly);
 
             return services;

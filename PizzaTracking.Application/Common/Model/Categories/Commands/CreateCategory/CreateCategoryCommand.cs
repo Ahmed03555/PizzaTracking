@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace PizzaTracking.Application.Categories.Commands.CreateCategory
+namespace PizzaTracking.Application.Common.Model.Categories.Commands.CreateCategory
 {
     public sealed record CreateCategoryCommand(string Name,string? Description) : IRequest<Result<Guid>>;
 }

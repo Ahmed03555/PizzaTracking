@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using PizzaTracking.Domain.Errors;
 
-namespace PizzaTracking.Application.Categories.Commands.CreateCategory
+namespace PizzaTracking.Application.Common.Model.Categories.Commands.CreateCategory
 {
     internal sealed class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, Result<Guid>>
     {
