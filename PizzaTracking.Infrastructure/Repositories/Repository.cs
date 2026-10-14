@@ -38,6 +38,11 @@ namespace PizzaTracking.Infrastructure.Repositories
             return await dbset.AnyAsync(e => e.Id == id, cancellationToken);
         }
 
+        public async Task<TResult?> FirstOrDefaultAsync<TResult>(Expression<Func<T, bool>> predicate, Expression<Func<T, TResult>> selector, CancellationToken cancellationToken = default)
+        {
+            return await dbset.AsNoTracking().Where(predicate).Select(selector).FirstOrDefaultAsync(cancellationToken);
+        }
+
         public async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return await dbset.ToListAsync(cancellationToken);

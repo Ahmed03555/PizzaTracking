@@ -32,14 +32,9 @@ namespace PizzaTracking.Application.Common.Model.Categories.Queries.GetCategoryB
                 .Where(f => f.Id == request.Id)
                 .Select(c => new CategoryDto(c.Id, c.Name, c.Description, c.IsActive))
                 .FirstOrDefaultAsync(cancellationToken);
-
-
             if (repo is null)
                 return Result<CategoryDto>.Failure(CategoryErrors.NotFound);
-
-            var categoryDto = _mapper.Map<CategoryDto>(repo);
-
-            return Result<CategoryDto>.Success(categoryDto);
+            return Result<CategoryDto>.Success(repo);
         }
     }
 }

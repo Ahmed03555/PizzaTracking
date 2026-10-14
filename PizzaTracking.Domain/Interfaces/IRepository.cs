@@ -13,6 +13,7 @@ namespace PizzaTracking.Domain.Interfaces
     {
         Task<bool> AnyAsync(Expression<Func<T,bool>> exception,CancellationToken cancellationToken = default);
         Task<T?> GetById(Guid id , CancellationToken cancellationToken = default);
+        Task<TResult?> FirstOrDefaultAsync<TResult>(Expression<Func<T,bool>> predicate,Expression<Func<T,TResult>> selector,CancellationToken cancellationToken =default );
         Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default);
 
         IQueryable<T>Query();

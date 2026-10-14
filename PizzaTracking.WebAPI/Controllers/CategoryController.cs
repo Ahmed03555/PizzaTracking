@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using PizzaTracking.Application.Common.Model.Categories.Commands.CreateCategory;
+using PizzaTracking.Application.Common.Model.Categories.Commands.UpdateCategory;
 using PizzaTracking.Application.Common.Model.Categories.Queries.GetCategoryById;
 using PizzaTracking.Application.Common.Model.Categories.Queries.GetCategorytList;
 
@@ -40,5 +41,14 @@ namespace PizzaTracking.WebAPI.Controllers
             var result = await _sender.Send(new GetCategoryListCommend());
             return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
         }
+        public sealed record PatchCategoryRequest(string? Name,string? Description,bool? IsActive);
+        [HttpPatch("{id}/guid")]
+        public async Task<IActionResult> Update(Guid id, PatchCategoryRequest body,CancellationToken cancellationToken = default)
+        {
+            var result = await _sender.Send(new UpdateCategoryCommand(id,body.Name,body.Description,body.IsActive), cancellationToken);
+
+            return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+        }
+        
     }
 }
