@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using PizzaTracking.Application.Common.Model.Categories.Commands.CreateCategory;
+using PizzaTracking.Application.Common.Model.Categories.Commands.DeleteCategory;
 using PizzaTracking.Application.Common.Model.Categories.Commands.UpdateCategory;
 using PizzaTracking.Application.Common.Model.Categories.Queries.GetCategoryById;
 using PizzaTracking.Application.Common.Model.Categories.Queries.GetCategorytList;
@@ -48,6 +49,15 @@ namespace PizzaTracking.WebAPI.Controllers
             var result = await _sender.Send(new UpdateCategoryCommand(id,body.Name,body.Description,body.IsActive), cancellationToken);
 
             return result.IsSuccess ? NoContent() : BadRequest(result.Error);
+        }
+
+        [HttpDelete("{id}/Delete")]
+        public async Task<IActionResult> Delete(Guid id,CancellationToken cancellationToken= default)
+        {
+        
+           
+            var result = await _sender.Send(new DeleteCategoryCommand(id), cancellationToken);
+            return result.IsSuccess ? Ok(true) : BadRequest(result.Error);
         }
         
     }
