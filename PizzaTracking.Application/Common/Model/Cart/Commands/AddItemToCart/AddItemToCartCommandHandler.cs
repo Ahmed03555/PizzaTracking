@@ -37,7 +37,7 @@ namespace PizzaTracking.Application.Common.Model.Cart.Commands.AddItemToCart
                 return Result.Failuer(PizzaErrors.NotAvailable);
 
             var cartRepo = _unitOfWork.GetRepository<Domain.Entities.Cart>();
-            var itemsRepo = _unitOfWork.GetRepository<CartItem>();]
+            var itemsRepo = _unitOfWork.GetRepository<CartItem>();
 
             var cart = await cartRepo.Query().FirstOrDefaultAsync(c => c.UserId == nameId,cancellationToken);
 
@@ -72,5 +72,5 @@ namespace PizzaTracking.Application.Common.Model.Cart.Commands.AddItemToCart
             return Result.Success();
         }
     }
-    }
+    
 }
