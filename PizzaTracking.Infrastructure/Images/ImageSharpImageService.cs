@@ -47,7 +47,9 @@ internal sealed class ImageSharpImageService(IOptions<StorageOptions> options, I
             using var image = await Image.LoadAsync(temporaryPath, ct);
             image.Mutate(x => x.AutoOrient()); // respect EXIF rotation from phones
 
-            foreach (var width in _options.ImageWidths.Order())
+            int[] widths = _options.ImageWidths is { Length: > 0 } configured ? configured : [400, 800];
+
+            foreach (var width in widths.Distinct().Order())
             {
                 var fileName = $"{pizzaId:N}-{version}-{width}.webp";
 

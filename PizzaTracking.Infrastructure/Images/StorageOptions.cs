@@ -14,8 +14,11 @@ public sealed class StorageOptions
     /// </summary>
     public string? CdnBaseUrl { get; init; }
 
-    /// <summary>Widths generated for every pizza image (responsive srcset).</summary>
-    public int[] ImageWidths { get; init; } = { 400, 800 };
+    /// <summary>
+    /// Widths generated for every pizza image (responsive srcset). Empty → 400 and 800.
+    /// (No default values here: the configuration binder APPENDS to existing arrays.)
+    /// </summary>
+    public int[] ImageWidths { get; init; } = Array.Empty<int>();
 
     public int WebpQuality { get; init; } = 80;
 }
