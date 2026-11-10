@@ -7,12 +7,20 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- MediatR 12.x is the last MIT-licensed line (13+ needs a commercial license). -->
+    <PackageReference Include="MediatR" Version="12.4.1" />
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+    <!-- Only the EF Core abstractions (DbSet / async LINQ). No SQL Server dependency here. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PizzaTracking.Domain\PizzaTracking.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\" />
-    <Folder Include="Common\" />
+    <InternalsVisibleTo Include="PizzaTracking.Application.UnitTests" />
   </ItemGroup>
 
 </Project>
