@@ -29,7 +29,7 @@ Every optimisation in PizzaTracking, **why** it exists and **where** to find it.
 | 23 | **No unnecessary re-renders** | `memo` (`OrderTimeline`, `CartRow`, `AddToCartButton`), `useCallback`, SignalR handlers kept in a ref | GPS updates every 5 s only re-render the map marker. |
 | 24 | **Load balancing over several instances** | `docker-compose.yml` (`replicas: 3`), `deploy/nginx/nginx.conf` (`least_conn`) | Stateless API + Redis (cache + SignalR backplane) → scale with `docker compose up --scale api=N`. |
 | 25 | **Edge micro-cache** | nginx `proxy_cache` (10 s + `proxy_cache_lock`) | Traffic spikes on the menu hit nginx, not .NET. |
-| 26 | **OpenTelemetry** | `WebAPI/Extensions/ServiceCollectionExtensions.cs` (`AddObservability`), `TelemetryBehavior`, `SlowRequestMiddleware` | Traces HTTP → handler → SQL → Redis/HTTP. Slow requests are tagged `http.slow=true` / `pizzatracking.slow=true`, counted, logged and visible in Jaeger (`http://localhost:16686`). `Server-Timing` header in DevTools. |
+| 26 | **OpenTelemetry** | `WebAPI/Extensions/ApiServiceCollectionExtensions.cs` (`AddObservability`), `TelemetryBehavior`, `SlowRequestMiddleware` | Traces HTTP → handler → SQL → Redis/HTTP. Slow requests are tagged `http.slow=true` / `pizzatracking.slow=true`, counted, logged and visible in Jaeger (`http://localhost:16686`). `Server-Timing` header in DevTools. |
 | 27 | **Rate limiting** | `AddRateLimits()` | Protects login (brute force), GPS endpoint (per driver) and search. |
 | 28 | **Runtime tuning** | `PizzaTracking.WebAPI.csproj` | Server GC, Tiered PGO. |
 

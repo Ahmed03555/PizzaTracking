@@ -55,7 +55,7 @@ app.UseStaticFiles(new StaticFileOptions
         ctx.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable"
 });
 
-app.UseCors(ServiceCollectionExtensions.CorsPolicy);
+app.UseCors(ApiServiceCollectionExtensions.CorsPolicy);
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();

@@ -27,7 +27,7 @@ using StackExchange.Redis;
 namespace PizzaTracking.WebAPI.Extensions;
 
 /// <summary>Composition root split into small, named pieces → Program.cs stays readable.</summary>
-public static class ServiceCollectionExtensions
+public static class ApiServiceCollectionExtensions
 {
     public const string CorsPolicy = "frontend";
 
@@ -231,7 +231,7 @@ public static class ServiceCollectionExtensions
         var otel = builder.Services.AddOpenTelemetry()
             .ConfigureResource(r => r.AddService(
                 serviceName,
-                serviceVersion: typeof(ServiceCollectionExtensions).Assembly.GetName().Version?.ToString(),
+                serviceVersion: typeof(ApiServiceCollectionExtensions).Assembly.GetName().Version?.ToString(),
                 serviceInstanceId: Environment.MachineName))
             .WithTracing(tracing => tracing
                 .AddSource(ApplicationDiagnostics.SourceName)
@@ -287,7 +287,7 @@ public static class ServiceCollectionExtensions
             c.AddSecurityDefinition("Bearer", scheme);
             c.AddSecurityRequirement(new OpenApiSecurityRequirement { [scheme] = Array.Empty<string>() });
 
-            var xml = Path.Combine(AppContext.BaseDirectory, $"{typeof(ServiceCollectionExtensions).Assembly.GetName().Name}.xml");
+            var xml = Path.Combine(AppContext.BaseDirectory, $"{typeof(ApiServiceCollectionExtensions).Assembly.GetName().Name}.xml");
             if (File.Exists(xml))
                 c.IncludeXmlComments(xml);
         });
