@@ -19,7 +19,7 @@ Every optimisation in PizzaTracking, **why** it exists and **where** to find it.
 | 13 | **Background job queue** for slow work | `Infrastructure/BackgroundJobs/*` | Image optimisation, geocoding (external API), throttled location persistence never block an HTTP request. |
 | 14 | **Timeouts on external APIs** | `AddStandardResilienceHandler` in `Infrastructure/DependencyInjection.cs`, `Geocoding` config | 3 s per attempt, 8 s total, retry + circuit breaker → a slow provider cannot exhaust our threads. Frontend fetches also have timeouts (`lib/api.ts`). |
 | 15 | **Response compression** (Brotli + Gzip) | `AddCompression()` + nginx `gzip` | JSON shrinks 70-90 %. |
-| 16 | **WebP images** (+ AVIF via Next.js) | `Infrastructure/Images/ImageSharpImageService.cs`, `frontend/next.config.mjs` | Uploaded photos → resized WebP (400/800 px), metadata stripped; Next.js serves AVIF/WebP by `Accept` header. |
+| 16 | **WebP images** (+ AVIF via Next.js) | `Infrastructure/Images/SkiaImageService.cs` (SkiaSharp), `frontend/next.config.mjs` | Uploaded photos → resized WebP (400/800 px), metadata stripped; Next.js serves AVIF/WebP by `Accept` header. |
 | 17 | **CDN** | `Storage:CdnBaseUrl`, `AssetUrlResolver`, Next.js `assetPrefix`, immutable `Cache-Control` | Versioned file names → cache forever at the edge; switching CDN is a config change. |
 | 18 | **Lazy loading** | `next/image` (lazy by default), `next/dynamic` for the Leaflet map | Off-screen images and the map library (~150 KB) are downloaded only when needed. |
 | 19 | **SSR** | `frontend/app/page.tsx` (server component) | HTML arrives with the menu already rendered → fast first paint & SEO. |

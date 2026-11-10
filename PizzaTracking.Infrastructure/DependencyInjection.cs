@@ -172,7 +172,7 @@ public static class DependencyInjection
     {
         services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
         services.AddSingleton<IAssetUrlResolver, AssetUrlResolver>();
-        services.AddSingleton<IImageService, ImageSharpImageService>();
+        services.AddSingleton<IImageService, SkiaImageService>();
         return services;
     }
 }
