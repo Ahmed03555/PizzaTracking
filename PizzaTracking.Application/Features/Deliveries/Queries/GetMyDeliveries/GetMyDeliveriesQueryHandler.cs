@@ -7,8 +7,8 @@ using PizzaTracking.Domain.Errors;
 namespace PizzaTracking.Application.Features.Deliveries.Queries.GetMyDeliveries;
 
 /// <summary>
-/// One query for deliveries + orders + items (AsSplitQuery avoids a cartesian explosion
-/// when loading the item collections), then ONE batched name lookup (no N+1).
+/// One SQL query for deliveries + orders + items (projection, max 20 rows),
+/// then ONE batched name lookup → 2 queries total, no N+1.
 /// </summary>
 internal sealed class GetMyDeliveriesQueryHandler(IApplicationDbContext db, ICurrentUser user, IIdentityService identity)
     : IQueryHandler<GetMyDeliveriesQuery, IReadOnlyList<DriverDeliveryDto>>
@@ -39,7 +39,6 @@ internal sealed class GetMyDeliveriesQueryHandler(IApplicationDbContext db, ICur
                 d.Order.CustomerId,
                 null,
                 d.Order.OrderItems.Select(i => new DriverDeliveryItemDto(i.PizzaNameSnapshot, i.Quantity)).ToList()))
-            .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
         if (deliveries.Count == 0)

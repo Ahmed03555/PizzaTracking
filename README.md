@@ -124,7 +124,7 @@ Errors use RFC 7807 `ProblemDetails` with `code`, `traceId` and (for validation)
 
 ## Performance highlights
 
-CQRS · Result pattern · pagination (max 50) · HybridCache (memory + Redis, stampede protection, tag invalidation) · covering/composite indexes · projection to DTOs only · N+1 removed (batched lookups, sub-queries, split queries) · bulk `ExecuteUpdate/Delete` · SQL connection pooling + DbContext pooling · parallel independent reads · background job queue for slow work · timeouts + retry + circuit breaker on external APIs · Brotli/Gzip · WebP (AVIF via Next.js) · CDN-ready immutable assets · lazy loading · SSR · skeleton loading · debounced autocomplete · request de-duplication · memoised components · nginx load balancer over N instances + edge micro-cache · OpenTelemetry slow-request tracking.
+CQRS · Result pattern · pagination (max 50) · HybridCache (memory + Redis, stampede protection, tag invalidation) · covering/composite indexes · projection to DTOs only · N+1 removed (batched lookups, sub-queries) · bulk `ExecuteUpdate/Delete` · SQL connection pooling + DbContext pooling · parallel independent reads · background job queue for slow work · timeouts + retry + circuit breaker on external APIs · Brotli/Gzip · WebP (AVIF via Next.js) · CDN-ready immutable assets · lazy loading · SSR · skeleton loading · debounced autocomplete · request de-duplication · memoised components · nginx load balancer over N instances + edge micro-cache · OpenTelemetry slow-request tracking.
 
 Details and file locations: [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
 

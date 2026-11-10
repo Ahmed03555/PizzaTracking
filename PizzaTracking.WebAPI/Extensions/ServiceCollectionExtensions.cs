@@ -236,13 +236,9 @@ public static class ServiceCollectionExtensions
             .WithTracing(tracing => tracing
                 .AddSource(ApplicationDiagnostics.SourceName)
                 .AddSource("PizzaTracking.BackgroundJobs")
-                .AddAspNetCoreInstrumentation(o =>
-                {
-                    o.RecordException = true;
-                    // Don't flood traces with health probes from the load balancer.
-                    o.Filter = ctx => !ctx.Request.Path.StartsWithSegments("/health");
-                })
-                .AddHttpClientInstrumentation(o => o.RecordException = true)
+                // Don't flood traces with health probes from the load balancer.
+                .AddAspNetCoreInstrumentation(o => o.Filter = ctx => !ctx.Request.Path.StartsWithSegments("/health"))
+                .AddHttpClientInstrumentation()
                 .AddEntityFrameworkCoreInstrumentation())
             .WithMetrics(metrics => metrics
                 .AddMeter(ApplicationDiagnostics.SourceName)

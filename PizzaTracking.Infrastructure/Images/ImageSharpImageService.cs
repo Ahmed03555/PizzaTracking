@@ -39,7 +39,8 @@ internal sealed class ImageSharpImageService(IOptions<StorageOptions> options, I
         Directory.CreateDirectory(folder);
 
         var version = DateTime.UtcNow.Ticks.ToString("x");
-        var encoder = new WebpEncoder { Quality = _options.WebpQuality, Method = WebpEncodingMethod.Level4 };
+        // SkipMetadata: strip EXIF/GPS/ICC → smaller files and no location leaks.
+        var encoder = new WebpEncoder { Quality = _options.WebpQuality, Method = WebpEncodingMethod.Level4, SkipMetadata = true };
         string? mainRelative = null;
 
         try
@@ -57,11 +58,6 @@ internal sealed class ImageSharpImageService(IOptions<StorageOptions> options, I
                 using var resized = image.Width > width
                     ? image.Clone(x => x.Resize(width, 0)) // height 0 → keep aspect ratio
                     : image.Clone(_ => { });
-
-                // Strip metadata (smaller files, no GPS leaks).
-                resized.Metadata.ExifProfile = null;
-                resized.Metadata.IptcProfile = null;
-                resized.Metadata.XmpProfile = null;
 
                 await resized.SaveAsWebpAsync(Path.Combine(folder, fileName), encoder, ct);
                 mainRelative = $"{PizzaFolder}/{fileName}"; // largest width wins
