@@ -5,6 +5,7 @@ Customers browse the menu, add pizzas to the cart, place an order and **track it
 
 > Backend, API and architecture: see the [main README](../README.md).
 > Performance techniques across the whole system: [`docs/PERFORMANCE.md`](../docs/PERFORMANCE.md).
+> **Every endpoint with request/response JSON + SignalR events: [`docs/FRONTEND_API_GUIDE.md`](../docs/FRONTEND_API_GUIDE.md)**
 
 ---
 

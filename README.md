@@ -5,6 +5,7 @@ ASP.NET Core 9 · Clean Architecture · CQRS + MediatR · Result pattern · EF C
 
 > Full technical design: [`docs/PIZZA_ORDER_TRACKING_DOCUMENTATION.md`](docs/PIZZA_ORDER_TRACKING_DOCUMENTATION.md)
 > Every performance technique and where it lives: [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)
+> Connecting a frontend to the API (every endpoint + JSON + SignalR): [`docs/FRONTEND_API_GUIDE.md`](docs/FRONTEND_API_GUIDE.md)
 
 ---
 
