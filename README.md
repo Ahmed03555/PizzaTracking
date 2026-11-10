@@ -38,7 +38,7 @@ PizzaTracking.Application     CQRS: Features/<Area>/{Commands|Queries}/<UseCase>
 PizzaTracking.Infrastructure  EF Core (pooled), migrations, Identity/JWT, HybridCache/Redis,
                               background jobs, geocoding (timeouts), image optimisation (WebP)
 PizzaTracking.WebAPI          Thin controllers (ISender), SignalR hub, middleware, OpenTelemetry
-frontend/                     Next.js 15 (App Router, SSR, skeletons, debounced search, lazy map)
+frontend/                     Next.js 15 (App Router, SSR, skeletons, debounced search, lazy map) → see frontend/README.md
 tests/                        xUnit unit tests (domain rules, validation pipeline)
 deploy/nginx/                 Load balancer config
 ```
