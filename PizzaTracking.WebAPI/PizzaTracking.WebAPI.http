@@ -1,6 +1,25 @@
-@PizzaTracking.WebAPI_HostAddress = http://localhost:5229
+@host = http://localhost:5229
+@token = paste-access-token-here
 
-GET {{PizzaTracking.WebAPI_HostAddress}}/weatherforecast/
+### Login (seeded dev admin)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@pizzatracking.local", "password": "Admin12345" }
+
+### Menu (cached, paged)
+GET {{host}}/api/pizzas?pageNumber=1&pageSize=10
 Accept: application/json
 
-###
+### Autocomplete (debounced from the UI)
+GET {{host}}/api/pizzas/suggestions?term=mar
+
+### Categories
+GET {{host}}/api/categories
+
+### Admin dashboard
+GET {{host}}/api/admin/dashboard
+Authorization: Bearer {{token}}
+
+### Health
+GET {{host}}/health/ready
