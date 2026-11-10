@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.vs/
+**/node_modules/
+**/.next/
+.git/
+tests/
+docs/
+**/*.user
+**/.env
+**/appsettings.*.local.json
