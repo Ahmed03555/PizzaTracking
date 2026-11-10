@@ -1,6 +1,12 @@
 <Solution>
-  <Project Path="PizzaTracking.Application/PizzaTracking.Application.csproj" />
-  <Project Path="PizzaTracking.Domain/PizzaTracking.Domain.csproj" />
-  <Project Path="PizzaTracking.Infrastructure/PizzaTracking.Infrastructure.csproj" />
-  <Project Path="PizzaTracking.WebAPI/PizzaTracking.WebAPI.csproj" />
+  <Folder Name="/src/">
+    <Project Path="PizzaTracking.Domain/PizzaTracking.Domain.csproj" />
+    <Project Path="PizzaTracking.Application/PizzaTracking.Application.csproj" />
+    <Project Path="PizzaTracking.Infrastructure/PizzaTracking.Infrastructure.csproj" />
+    <Project Path="PizzaTracking.WebAPI/PizzaTracking.WebAPI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PizzaTracking.Domain.UnitTests/PizzaTracking.Domain.UnitTests.csproj" />
+    <Project Path="tests/PizzaTracking.Application.UnitTests/PizzaTracking.Application.UnitTests.csproj" />
+  </Folder>
 </Solution>

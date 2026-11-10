@@ -1,0 +1,96 @@
+# Full stack: nginx (load balancer) → 3 × API + Next.js, SQL Server, Redis, Jaeger (OpenTelemetry).
+#   cp .env.example .env   # set passwords / JWT key
+#   docker compose up -d --build
+#   App: http://localhost   Swagger: http://localhost/swagger   Traces: http://localhost:16686
+#   Scale: docker compose up -d --scale api=5
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?set SA_PASSWORD in .env}
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    # Cache only: evict least-recently-used keys when full; no persistence needed.
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    networks: [backend]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686" # UI
+    networks: [backend]
+
+  api:
+    build:
+      context: .
+      dockerfile: PizzaTracking.WebAPI/Dockerfile
+    image: pizzatracking-api:local
+    deploy:
+      replicas: 3            # horizontal scale behind nginx
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=PizzaTracking;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Min Pool Size=5;Max Pool Size=100"
+      ConnectionStrings__Redis: "redis:6379,abortConnect=false,connectTimeout=3000"
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
+      Cors__Origins__0: "http://localhost"
+      Database__MigrateOnStartup: "true"   # EF Core 9 locks the DB → safe with 3 replicas
+      Database__SeedOnStartup: "true"
+      Seed__AdminEmail: ${ADMIN_EMAIL:-admin@pizzatracking.local}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      Storage__CdnBaseUrl: ${CDN_BASE_URL:-}
+      Swagger__Enabled: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
+      OTEL_SERVICE_NAME: "PizzaTracking.API"
+    volumes:
+      - images:/app/wwwroot/images   # shared by every replica (and nginx)
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [backend]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost"
+        NEXT_PUBLIC_CDN_URL: ${CDN_BASE_URL:-}
+    environment:
+      API_INTERNAL_URL: "http://nginx"   # SSR goes through nginx → benefits from the edge cache
+    networks: [backend]
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - images:/var/www/images:ro
+    depends_on:
+      - api
+      - web
+    networks: [backend]
+
+volumes:
+  sqldata:
+  images:
+
+networks:
+  backend:
