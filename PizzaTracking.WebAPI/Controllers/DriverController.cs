@@ -1,3 +1,4 @@
+using PizzaTracking.Application.Features.Drivers.Commands.SetAvailability;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -43,5 +44,9 @@ public sealed class DriverController(ISender sender) : ApiControllerBase(sender)
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateLocation(UpdateDriverLocationCommand command, CancellationToken ct) =>
+        NoContentOrProblem(await Sender.Send(command, ct));
+
+    [HttpPut("availability")]
+    public async Task<IActionResult> SetAvailability(SetAvailabilityCommand command, CancellationToken ct) =>
         NoContentOrProblem(await Sender.Send(command, ct));
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PizzaTracking.Application.Common.Diagnostics;
+using PizzaTracking.Application.Common.Extensions;
 using PizzaTracking.Application.Common.Interfaces;
 using PizzaTracking.Application.Common.Messaging;
 using PizzaTracking.Application.Features.Orders.Common;
@@ -37,7 +38,7 @@ internal sealed class CreateOrderCommandHandler(
                 i.Quantity,
                 PizzaName = i.Pizza.Name,
                 i.Pizza.Price,
-                i.Pizza.IsAvailable
+                IsAvailable = i.Pizza.IsAvailable && i.Pizza.Category.IsActive
             })
             .ToListAsync(cancellationToken);
 
@@ -70,7 +71,10 @@ internal sealed class CreateOrderCommandHandler(
         // Delete cart lines via key-only stubs → no extra SELECT, same transaction as the INSERTs.
         db.CartItems.RemoveRange(lines.Select(l => new CartItem { Id = l.Id }));
 
-        await db.SaveChangesAsync(cancellationToken);
+        // Double click / two tabs: the second request finds the cart rows already deleted -> 409, no duplicate order.
+        var saved = await db.SaveChangesWithConcurrencyAsync(OrderErrors.ConcurrencyConflict, cancellationToken);
+        if (saved.IsFailure)
+            return saved.Error;
         ApplicationDiagnostics.OrdersCreated.Add(1);
 
         // After commit: never announce data that failed to save.
@@ -94,5 +98,5 @@ internal sealed class CreateOrderCommandHandler(
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(o => o.DeliveryLatitude, (double?)point.Latitude)
                     .SetProperty(o => o.DeliveryLongitude, (double?)point.Longitude), token);
-        }, ct);
+        }, ct, JobLane.Slow);
 }

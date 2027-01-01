@@ -28,7 +28,7 @@ internal sealed class GetPizzaByIdQueryHandler(
 
                 return dto is null ? null : dto with { ImageUrl = assets.Resolve(dto.ImageUrl) };
             },
-            TimeSpan.FromMinutes(10),
+            TimeSpan.FromMinutes(1), // short on purpose: other replicas keep their own copy
             new[] { CacheKeys.Tags.Pizzas },
             cancellationToken);
 

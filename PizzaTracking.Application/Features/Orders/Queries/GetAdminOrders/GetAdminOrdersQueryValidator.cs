@@ -6,6 +6,7 @@ internal sealed class GetAdminOrdersQueryValidator : AbstractValidator<GetAdminO
 {
     public GetAdminOrdersQueryValidator()
     {
+        RuleFor(x => x.ToDate).LessThan(new DateTime(9999, 1, 1)).When(x => x.ToDate.HasValue);
         RuleFor(x => x.Search).MaximumLength(50);
         RuleFor(x => x)
             .Must(x => x.FromDate is null || x.ToDate is null || x.FromDate <= x.ToDate)

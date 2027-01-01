@@ -15,14 +15,15 @@ public static class QueryableExtensions
         PageRequest page,
         CancellationToken ct = default)
     {
-        var total = await query.CountAsync(ct);
-        if (total == 0 || page.Skip >= total)
-            return new PagedResult<T>(Array.Empty<T>(), page.PageNumber, page.PageSize, total);
-
         var items = await query
             .Skip(page.Skip)
             .Take(page.PageSize)
             .ToListAsync(ct);
+
+        // A partially filled page already tells us the total, so the second (COUNT) query is skipped.
+        var total = items.Count < page.PageSize && (items.Count > 0 || page.Skip == 0)
+            ? page.Skip + items.Count
+            : await query.CountAsync(ct);
 
         return new PagedResult<T>(items, page.PageNumber, page.PageSize, total);
     }

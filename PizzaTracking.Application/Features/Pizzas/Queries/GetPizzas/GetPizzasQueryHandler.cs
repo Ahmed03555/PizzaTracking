@@ -28,7 +28,7 @@ internal sealed class GetPizzasQueryHandler(
         var result = await cache.GetOrCreateAsync(
             key,
             ct => LoadAsync(request, page, ct),
-            TimeSpan.FromMinutes(10),
+            TimeSpan.FromMinutes(1), // short on purpose: other replicas keep their own copy
             new[] { CacheKeys.Tags.Pizzas },
             cancellationToken);
 
@@ -37,7 +37,7 @@ internal sealed class GetPizzasQueryHandler(
 
     private async Task<PagedResult<PizzaDto>> LoadAsync(GetPizzasQuery request, PageRequest page, CancellationToken ct)
     {
-        var query = db.Pizzas.AsNoTracking(); // soft-deleted rows are removed by the global query filter
+        var query = db.Pizzas.AsNoTracking().Where(p => p.Category.IsActive); // soft-deleted rows are removed by the global query filter
 
         if (request.OnlyAvailable)
             query = query.Where(p => p.IsAvailable);

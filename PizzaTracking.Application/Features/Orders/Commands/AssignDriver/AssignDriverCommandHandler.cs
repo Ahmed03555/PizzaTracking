@@ -59,7 +59,7 @@ internal sealed class AssignDriverCommandHandler(
         }
 
         // The driver's "active delivery" lookup is cached for GPS pings → refresh it.
-        await cache.RemoveByTagAsync(CacheKeys.Tags.Driver(driver.Id), cancellationToken);
+        await cache.RemoveAsync(CacheKeys.ActiveDelivery(driver.Id), cancellationToken);
 
         var names = await identity.GetDisplayNamesAsync(new[] { driver.UserId }, cancellationToken);
         await notifier.DriverAssignedAsync(order.Id, driver.Id, names.GetValueOrDefault(driver.UserId, "Driver"), cancellationToken);

@@ -27,5 +27,5 @@ public static class CacheKeys
     public static string ActiveDelivery(Guid driverId) => $"driver:{driverId}:active-delivery";
 
     private static string Normalize(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? "_" : value.Trim().ToLowerInvariant();
+        string.IsNullOrWhiteSpace(value) ? "none" : "q=" + value.Trim().ToLowerInvariant();
 }

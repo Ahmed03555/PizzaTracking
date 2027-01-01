@@ -629,3 +629,20 @@ Check `orderId` in every handler before using the payload. Don't poll; use these
 | GET | `/health/live` · `/health/ready` | public |
 
 Dev login (Development only): `admin@pizzatracking.local` / `Admin12345`.
+
+## 11. Growth endpoints
+
+| Method | URL | Role | Returns |
+|---|---|---|---|
+| GET | /api/orders/{id}/eta | order viewer | `{ status, remainingMinutes, estimatedAt, driverLocation }` |
+| POST | /api/orders/{id}/reorder | Customer | `{ addedLines, unavailable: [] }` (adds to cart) |
+| POST | /api/orders/{id}/share | Customer | `{ token, expiresAt }` (6 hours) |
+| GET | /api/track/{token} | public | same shape as eta; 404 if invalid/expired |
+| GET | /api/pizzas/{id}/recommendations | public | up to 4 pizzas (may be empty) |
+| GET | /api/admin/analytics?days=30 | Admin | `{ totalOrders, revenue, averageOrderValue, cancellationRate, repeatCustomerRate, averageDeliveryMinutes, daily[], ordersByHour[24], topPizzas[] }` |
+| GET | /api/admin/forecast | Admin | `{ day, expectedOrdersByHour[24] }` |
+| GET | /api/admin/orders/late | Admin | `[{ orderId, orderNumber, status, minutesInStage, targetMinutes }]` |
+| DELETE | /api/admin/orders/{id}/driver | Admin | 204 (only before the delivery starts) |
+| PUT | /api/driver/availability | Driver | body `{ "isAvailable": false }` -> 204 |
+
+Rates are fractions (0.25 = 25%). Dates are now always UTC with a trailing `Z`.

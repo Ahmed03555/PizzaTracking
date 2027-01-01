@@ -34,12 +34,13 @@ internal static class ActiveDeliveryLookup
                 return info is null ? Array.Empty<ActiveDeliveryInfo>() : new[] { info };
             },
             TimeSpan.FromMinutes(5),
-            new[] { CacheKeys.Tags.Driver(driverId) },
-            ct);
+            null, // no tags: removal by key is visible to every instance (L2)
+            ct,
+            useLocalCache: false);
 
         return cached.Length == 0 ? null : cached[0];
     }
 
     public static Task InvalidateAsync(ICacheService cache, Guid driverId, CancellationToken ct) =>
-        cache.RemoveByTagAsync(CacheKeys.Tags.Driver(driverId), ct);
+        cache.RemoveAsync(CacheKeys.ActiveDelivery(driverId), ct);
 }

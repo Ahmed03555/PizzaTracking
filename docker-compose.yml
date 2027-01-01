@@ -35,7 +35,7 @@ services:
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
     ports:
-      - "16686:16686" # UI
+      - "127.0.0.1:16686:16686" # UI - traces are internal, never public
     networks: [backend]
 
   api:
@@ -56,7 +56,8 @@ services:
       Seed__AdminEmail: ${ADMIN_EMAIL:-admin@pizzatracking.local}
       Seed__AdminPassword: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
       Storage__CdnBaseUrl: ${CDN_BASE_URL:-}
-      Swagger__Enabled: "true"
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+      Restaurant__TimeZoneId: ${RESTAURANT_TIMEZONE:-Africa/Cairo}
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
       OTEL_SERVICE_NAME: "PizzaTracking.API"
     volumes:

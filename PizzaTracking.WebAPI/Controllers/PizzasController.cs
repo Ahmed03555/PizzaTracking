@@ -1,3 +1,4 @@
+using PizzaTracking.Application.Features.Pizzas.Queries.GetRecommendations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -78,4 +79,9 @@ public sealed class PizzasController(ISender sender) : ApiControllerBase(sender)
         var result = await Sender.Send(new UploadPizzaImageCommand(id, stream, file.FileName, file.Length), ct);
         return result.IsSuccess ? Accepted() : ToProblem(result);
     }
+
+    [HttpGet("{id:guid}/recommendations")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Recommendations(Guid id, CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new GetRecommendationsQuery(id), ct));
 }

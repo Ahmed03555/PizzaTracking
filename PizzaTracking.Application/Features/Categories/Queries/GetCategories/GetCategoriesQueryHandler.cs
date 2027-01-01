@@ -24,7 +24,7 @@ internal sealed class GetCategoriesQueryHandler(IApplicationDbContext db, ICache
                 // Projection: only the needed columns + a COUNT subquery (one SQL statement, no N+1).
                 .Select(c => new CategoryDto(c.Id, c.Name, c.Description, c.Pizzas.Count(p => !p.IsDeleted)))
                 .ToListAsync(ct),
-            TimeSpan.FromMinutes(30),
+            TimeSpan.FromMinutes(1), // short on purpose: other replicas keep their own copy
             new[] { CacheKeys.Tags.Categories },
             cancellationToken);
 
