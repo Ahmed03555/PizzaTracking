@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+using PizzaTracking.Domain.Insights;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -132,6 +133,10 @@ public static class DependencyInjection
 
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddSingleton<ITrackingLinkService, TrackingLinkService>();
+
+        var zoneId = configuration["Restaurant:TimeZoneId"] ?? "Africa/Cairo";
+        services.AddSingleton(new RestaurantClock(TimeZoneInfo.FindSystemTimeZoneById(zoneId))); // bad id = fail at startup
         return services;
     }
 

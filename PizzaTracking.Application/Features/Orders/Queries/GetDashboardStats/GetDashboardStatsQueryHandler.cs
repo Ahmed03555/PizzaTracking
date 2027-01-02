@@ -4,18 +4,20 @@ using PizzaTracking.Application.Common.Messaging;
 using PizzaTracking.Domain.Common;
 using PizzaTracking.Domain.Enums;
 
+using PizzaTracking.Domain.Insights;
+
 namespace PizzaTracking.Application.Features.Orders.Queries.GetDashboardStats;
 
 /// <summary>
 /// ONE GROUP BY query for all status counters + revenue (instead of 7 COUNT queries),
 /// plus one COUNT for drivers.
 /// </summary>
-internal sealed class GetDashboardStatsQueryHandler(IApplicationDbContext db, TimeProvider clock)
+internal sealed class GetDashboardStatsQueryHandler(IApplicationDbContext db, TimeProvider clock, RestaurantClock restaurant)
     : IQueryHandler<GetDashboardStatsQuery, DashboardStatsDto>
 {
     public async Task<Result<DashboardStatsDto>> Handle(GetDashboardStatsQuery request, CancellationToken cancellationToken)
     {
-        var todayUtc = clock.GetUtcNow().UtcDateTime.Date;
+        var todayUtc = restaurant.StartOfDayUtc(DateOnly.FromDateTime(restaurant.ToLocal(clock.GetUtcNow().UtcDateTime)));
 
         var groups = await db.Orders
             .AsNoTracking()

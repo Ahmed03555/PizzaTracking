@@ -15,7 +15,8 @@ public interface ICacheService
         Func<CancellationToken, Task<T>> factory,
         TimeSpan? expiration = null,
         IEnumerable<string>? tags = null,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool useLocalCache = true);
 
     Task RemoveAsync(string key, CancellationToken cancellationToken = default);
 

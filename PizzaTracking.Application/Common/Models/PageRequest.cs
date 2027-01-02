@@ -8,10 +8,11 @@ public readonly record struct PageRequest
 {
     public const int DefaultPageSize = 20;
     public const int MaxPageSize = 50;
+    public const int MaxPageNumber = 100_000;
 
     public PageRequest(int? pageNumber, int? pageSize)
     {
-        PageNumber = Math.Max(1, pageNumber ?? 1);
+        PageNumber = Math.Clamp(pageNumber ?? 1, 1, MaxPageNumber); // avoids int overflow in Skip
         PageSize = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
     }
 

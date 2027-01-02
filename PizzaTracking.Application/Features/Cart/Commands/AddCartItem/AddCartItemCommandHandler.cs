@@ -15,7 +15,7 @@ internal sealed class AddCartItemCommandHandler(IApplicationDbContext db, ICurre
         var userId = user.RequiredUserId;
 
         var pizzaAvailable = await db.Pizzas
-            .AnyAsync(p => p.Id == request.PizzaId && p.IsAvailable, cancellationToken);
+            .AnyAsync(p => p.Id == request.PizzaId && p.IsAvailable && p.Category.IsActive, cancellationToken);
         if (!pizzaAvailable)
             return PizzaErrors.NotAvailable;
 

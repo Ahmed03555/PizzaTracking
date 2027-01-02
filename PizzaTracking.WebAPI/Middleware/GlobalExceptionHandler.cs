@@ -1,3 +1,5 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +18,9 @@ internal sealed class GlobalExceptionHandler(
     {
         var (status, title) = exception switch
         {
+            DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "The data was changed by another request."),
+            DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } }
+                => (StatusCodes.Status409Conflict, "This record already exists."),
             BadHttpRequestException => (StatusCodes.Status400BadRequest, "Bad request."),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized."),
             OperationCanceledException when httpContext.RequestAborted.IsCancellationRequested

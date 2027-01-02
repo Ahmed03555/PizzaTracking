@@ -22,6 +22,20 @@ internal sealed class SkiaImageService(IOptions<StorageOptions> options, IHostEn
         ? _options.WebRoot
         : Path.Combine(env.ContentRootPath, _options.WebRoot);
 
+    private const long MaxPixels = 40_000_000; // ~40 MP; a tiny file can decode to gigabytes
+
+    public bool IsSupportedImage(Stream content)
+    {
+        using var data = SKData.Create(content); // copy: SKCodec must not dispose the request stream
+        content.Position = 0;
+        if (data is null) return false;
+
+        using var codec = SKCodec.Create(data);
+        return codec is not null
+            && codec.EncodedFormat is SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Webp
+            && (long)codec.Info.Width * codec.Info.Height <= MaxPixels;
+    }
+
     public async Task<string> SaveTemporaryAsync(Stream content, string fileExtension, CancellationToken ct = default)
     {
         var tempDir = Path.Combine(Path.GetTempPath(), "pizzatracking-uploads");

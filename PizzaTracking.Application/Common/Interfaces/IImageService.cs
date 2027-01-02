@@ -4,6 +4,9 @@ namespace PizzaTracking.Application.Common.Interfaces;
 public interface IImageService
 {
     /// <summary>Saves the raw upload to a temp location and returns its path. Fast.</summary>
+    /// <summary>Reads only the header. The stream position is reset.</summary>
+    bool IsSupportedImage(Stream content);
+
     Task<string> SaveTemporaryAsync(Stream content, string fileExtension, CancellationToken ct = default);
 
     /// <summary>

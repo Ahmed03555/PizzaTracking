@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PizzaTracking.Application.Common.Extensions;
 using PizzaTracking.Application.Common.Interfaces;
 using PizzaTracking.Application.Common.Messaging;
 using PizzaTracking.Domain.Common;
@@ -28,7 +29,6 @@ internal sealed class UpdatePizzaCommandHandler(IApplicationDbContext db) : ICom
         pizza.Price = request.Price; // existing orders keep their snapshot price
         pizza.IsAvailable = request.IsAvailable;
 
-        await db.SaveChangesAsync(cancellationToken);
-        return Result.Success();
+        return await db.SaveChangesWithConcurrencyAsync(PizzaErrors.ConcurrencyConflict, cancellationToken);
     }
 }

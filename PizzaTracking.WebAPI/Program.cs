@@ -28,6 +28,12 @@ builder.AddObservability();                             // OpenTelemetry traces 
 
 var app = builder.Build();
 
+// Refuse to run production with the sample / development JWT key that is public on GitHub.
+var jwtKey = app.Configuration["Jwt:Key"] ?? string.Empty;
+if (app.Environment.IsProduction() &&
+    (jwtKey.StartsWith("DEV-ONLY", StringComparison.Ordinal) || jwtKey.StartsWith("change-me", StringComparison.Ordinal)))
+    throw new InvalidOperationException("Set a real Jwt:Key for production.");
+
 // ---------------- Database (migrate + seed when enabled) ----------------
 await DatabaseInitializer.InitializeAsync(app.Services);
 

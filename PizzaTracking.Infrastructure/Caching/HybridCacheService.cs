@@ -19,7 +19,8 @@ internal sealed class HybridCacheService(HybridCache cache) : ICacheService
         Func<CancellationToken, Task<T>> factory,
         TimeSpan? expiration = null,
         IEnumerable<string>? tags = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool useLocalCache = true)
     {
         var options = expiration is { } ttl
             ? new HybridCacheEntryOptions
@@ -28,6 +29,16 @@ internal sealed class HybridCacheService(HybridCache cache) : ICacheService
                 LocalCacheExpiration = ttl < MaxLocalExpiration ? ttl : MaxLocalExpiration
             }
             : null;
+
+        if (!useLocalCache)
+        {
+            // HybridCache has no backplane: another instance can't clear our memory copy.
+            options = new HybridCacheEntryOptions
+            {
+                Expiration = expiration,
+                Flags = HybridCacheEntryFlags.DisableLocalCache
+            };
+        }
 
         // "state" overload → no closure allocation for the factory wrapper.
         return await cache.GetOrCreateAsync<Func<CancellationToken, Task<T>>, T>(

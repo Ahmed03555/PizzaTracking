@@ -1,3 +1,7 @@
+using PizzaTracking.Application.Features.Analytics.Queries.GetAnalytics;
+using PizzaTracking.Application.Features.Analytics.Queries.GetDemandForecast;
+using PizzaTracking.Application.Features.Analytics.Queries.GetLateOrders;
+using PizzaTracking.Application.Features.Orders.Commands.UnassignDriver;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -83,4 +87,20 @@ public sealed class AdminController(ISender sender) : ApiControllerBase(sender)
             .Distinct()
             .ToList();
     }
+
+    [HttpGet("analytics")]
+    public async Task<IActionResult> Analytics([FromQuery] int? days, CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new GetAnalyticsQuery(days ?? 30), ct));
+
+    [HttpGet("forecast")]
+    public async Task<IActionResult> Forecast(CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new GetDemandForecastQuery(), ct));
+
+    [HttpGet("orders/late")]
+    public async Task<IActionResult> LateOrders(CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new GetLateOrdersQuery(), ct));
+
+    [HttpDelete("orders/{id:guid}/driver")]
+    public async Task<IActionResult> UnassignDriver(Guid id, CancellationToken ct) =>
+        NoContentOrProblem(await Sender.Send(new UnassignDriverCommand(id), ct));
 }

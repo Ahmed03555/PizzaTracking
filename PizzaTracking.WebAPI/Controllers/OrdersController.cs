@@ -1,3 +1,6 @@
+using PizzaTracking.Application.Features.Orders.Queries.GetOrderEta;
+using PizzaTracking.Application.Features.Orders.Commands.Reorder;
+using PizzaTracking.Application.Features.Orders.Commands.CreateTrackingLink;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -61,4 +64,18 @@ public sealed class OrdersController(ISender sender) : ApiControllerBase(sender)
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDriverLocation(Guid id, CancellationToken ct) =>
         OkOrProblem(await Sender.Send(new GetOrderDriverLocationQuery(id), ct));
+
+    [HttpGet("{id:guid}/eta")]
+    public async Task<IActionResult> GetEta(Guid id, CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new GetOrderEtaQuery(id), ct));
+
+    [HttpPost("{id:guid}/reorder")]
+    [Authorize(Policy = Policies.CustomerOnly)]
+    public async Task<IActionResult> Reorder(Guid id, CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new ReorderCommand(id), ct));
+
+    [HttpPost("{id:guid}/share")]
+    [Authorize(Policy = Policies.CustomerOnly)]
+    public async Task<IActionResult> Share(Guid id, CancellationToken ct) =>
+        OkOrProblem(await Sender.Send(new CreateTrackingLinkCommand(id), ct));
 }

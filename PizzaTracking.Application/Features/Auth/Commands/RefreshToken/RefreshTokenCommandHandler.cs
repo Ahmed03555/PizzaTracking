@@ -45,6 +45,13 @@ internal sealed class RefreshTokenCommandHandler(
         if (user is null)
             return AuthErrors.InvalidRefreshToken;
 
+        // Atomic compare-and-swap: only ONE of two parallel requests can consume this token.
+        var consumed = await db.RefreshTokens
+            .Where(t => t.Id == stored.Id && t.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, (DateTime?)now), cancellationToken);
+        if (consumed == 0)
+            return AuthErrors.InvalidRefreshToken;
+
         return await AuthSessionIssuer.IssueAsync(db, tokens, user, now, request.IpAddress, cancellationToken, stored);
     }
 }

@@ -22,12 +22,12 @@ internal sealed class SearchPizzaSuggestionsQueryHandler(IApplicationDbContext d
             CacheKeys.PizzaSuggestions(term, request.Limit),
             async ct => await db.Pizzas
                 .AsNoTracking()
-                .Where(p => p.IsAvailable && p.Name.StartsWith(term))
+                .Where(p => p.IsAvailable && p.Category.IsActive && p.Name.StartsWith(term))
                 .OrderBy(p => p.Name)
                 .Take(request.Limit)
                 .Select(p => new PizzaSuggestionDto(p.Id, p.Name))
                 .ToListAsync(ct),
-            TimeSpan.FromMinutes(5),
+            TimeSpan.FromMinutes(1), // short on purpose: other replicas keep their own copy
             new[] { CacheKeys.Tags.Pizzas },
             cancellationToken);
 

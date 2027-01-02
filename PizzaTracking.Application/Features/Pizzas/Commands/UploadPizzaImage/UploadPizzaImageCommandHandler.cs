@@ -18,6 +18,9 @@ internal sealed class UploadPizzaImageCommandHandler(
         if (!await db.Pizzas.AnyAsync(p => p.Id == request.PizzaId, cancellationToken))
             return PizzaErrors.NotFound;
 
+        if (!images.IsSupportedImage(request.Content))
+            return PizzaErrors.InvalidImage;
+
         // Fast: just copy the stream to disk.
         var tempPath = await images.SaveTemporaryAsync(
             request.Content, Path.GetExtension(request.FileName), cancellationToken);
@@ -39,7 +42,7 @@ internal sealed class UploadPizzaImageCommandHandler(
             pizza.ImageUrl = url;
             await context.SaveChangesAsync(ct);
             await cache.RemoveByTagAsync(CacheKeys.Tags.Pizzas, ct);
-        }, cancellationToken);
+        }, cancellationToken, JobLane.Slow);
 
         return Result.Success();
     }

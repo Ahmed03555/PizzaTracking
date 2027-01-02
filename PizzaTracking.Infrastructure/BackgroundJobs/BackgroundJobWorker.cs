@@ -1,3 +1,4 @@
+using PizzaTracking.Application.Common.Interfaces;
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,13 +22,14 @@ internal sealed class BackgroundJobWorker(
     private static readonly int WorkerCount = Math.Clamp(Environment.ProcessorCount, 2, 4);
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        Task.WhenAll(Enumerable.Range(0, WorkerCount).Select(_ => RunWorkerAsync(stoppingToken)));
+        Task.WhenAll(Enumerable.Range(0, WorkerCount)
+            .SelectMany(_ => new[] { RunWorkerAsync(JobLane.Fast, stoppingToken), RunWorkerAsync(JobLane.Slow, stoppingToken) }));
 
-    private async Task RunWorkerAsync(CancellationToken stoppingToken)
+    private async Task RunWorkerAsync(JobLane lane, CancellationToken stoppingToken)
     {
         try
         {
-            await foreach (var item in queue.DequeueAllAsync(stoppingToken))
+            await foreach (var item in queue.DequeueAllAsync(lane, stoppingToken))
                 await ExecuteJobAsync(item, stoppingToken);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
